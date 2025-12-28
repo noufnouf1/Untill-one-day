@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💌untill one day my luna💌</title>
+<style>
+  body {
+    background: linear-gradient(to bottom, #ffe6f0, #fff0f5);
+    font-family: 'Arial', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+  }
+  h1 { color: #ff69b4; margin-bottom: 20px; }
+  #messages {
+    width: 90%; max-width: 500px;
+    background: rgba(255,255,255,0.8);
+    border-radius: 15px; padding: 15px;
+    margin-bottom: 20px; max-height: 300px;
+    overflow-y: auto; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  }
+  .message {
+    background: #fff0f5; margin: 10px 0; padding: 10px;
+    border-radius: 10px; animation: floatIn 0.5s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+  }
+  @keyframes floatIn { from {opacity:0; transform:translateY(20px);} to {opacity:1; transform:translateY(0);} }
+  #inputContainer { display:flex; width:90%; max-width:500px; }
+  #messageInput { flex:1; padding:10px; border-radius:10px 0 0 10px; border:1px solid #ffb6c1; outline:none; font-size:16px; }
+  #sendBtn { padding:10px 20px; border:none; background:#ff69b4; color:white; border-radius:0 10px 10px 0; cursor:pointer; font-weight:bold; }
+  #sendBtn:hover { background:#ff1493; }
+  .heart { position:absolute; font-size:20px; animation: floatHeart 3s linear infinite; pointer-events:none; }
+  @keyframes floatHeart { 0%{transform:translateY(0) scale(1);opacity:1;} 50%{transform:translateY(-100px) scale(1.2);opacity:0.7;} 100%{transform:translateY(-200px) scale(1);opacity:0;} }
+</style>
+</head>
+<body>
+
+<h1>💌Our Secret Messages💌</h1>
+<div id="messages"></div>
+<div id="inputContainer">
+  <input type="text" id="messageInput" placeholder="Type your message...">
+  <button id="sendBtn">Send</button>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+  // Your Firebase config
+  const firebaseConfig = {
+    apiKey: "AIzaSyB2v2ortBdkEX0hqQPa6W70dP9JlBDJPB4",
+    authDomain: "untill-one-day.firebaseapp.com",
+    databaseURL: "https://untill-one-day-default-rtdb.firebaseio.com",
+    projectId: "untill-one-day",
+    storageBucket: "untill-one-day.appspot.com",
+    messagingSenderId: "33194865392",
+    appId: "1:33194865392:web:d36eace9ea4e6f23b50835",
+    measurementId: "G-8EG8MWN4EG"
+  };
+
+  // Initialize Firebase
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  const messagesDiv = document.getElementById('messages');
+  const messageInput = document.getElementById('messageInput');
+  const sendBtn = document.getElementById('sendBtn');
+
+  // Send a message
+  sendBtn.addEventListener('click', () => {
+    const msg = messageInput.value.trim();
+    if(msg !== '') {
+      db.ref('messages').push({ text: msg, timestamp: Date.now() });
+      messageInput.value = '';
+      createHeart();
+    }
+  });
+
+  // Listen for new messages
+  db.ref('messages').on('child_added', (snapshot) => {
+    const msgData = snapshot.val();
+    const msgDiv = document.createElement('div');
+    msgDiv.classList.add('message');
+    msgDiv.textContent = msgData.text;
+    messagesDiv.appendChild(msgDiv);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  });
+
+  function createHeart() {
+    const heart = document.createElement('div');
+    heart.textContent = '❤️';
+    heart.classList.add('heart');
+    heart.style.left = Math.random()*90 + '%';
+    heart.style.fontSize = Math.random()*24 + 16 + 'px';
+    document.body.appendChild(heart);
+    setTimeout(()=>heart.remove(),3000);
+  }
+</script>
+
+</body>
+</html>
+
